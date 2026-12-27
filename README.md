@@ -10,6 +10,10 @@ BROS is a point-and-click adventure concept about male friendship. The interacti
 
 [Explore the interactive concept page](https://koniho.github.io/bros/)
 
+[Play The Removal — local two-player couch prototype](https://koniho.github.io/bros/couch/)
+
+On PC, P1 toggles grip with Space or gamepad A and steers with WASD or the left stick. P2 uses the mouse. Grab both ends, turn once, follow P1 through the door, then release both ends inside the outline. Use **Copy Skydive prompt** to try a screen-controlled partner. No AI service is built in.
+
 ## Development notes
 
 - [Pitch, story and gameplay](concept/GAME.md)

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Removal · BROS</title>
+<style>
+@font-face{font-family:book;src:url(../CormorantGaramond_700Bold.ttf)}
+@font-face{font-family:note;src:url(../Lora_400Regular_Italic.ttf)}
+@font-face{font-family:mono;src:url(../DMMono_400Regular.ttf)}
+*{box-sizing:border-box}
+body{margin:0;color:#34291e;background:#f6ecd5}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.69' numOctaves='3'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' opacity='.25' d='M0 0h160v160H0z'/%3E%3C/svg%3E");mix-blend-mode:multiply}
+main{width:min(1190px,95%,155vh);margin:2vh auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:4px double;padding-bottom:10px}
+a{color:inherit;text-decoration:none;font:40px book;letter-spacing:-2px}
+small,button,footer,.tag{font:13px mono;text-transform:uppercase;letter-spacing:1px}
+h1{font:clamp(34px,4.4vw,66px)/1 book;margin:0}
+.row{margin:2vh 0}
+p{font:clamp(15px,1.55vw,21px) note;margin:0}
+section{display:grid;grid-template-columns:3fr 1fr;gap:16px}
+article,aside{border:1px solid;display:flex;flex-direction:column}
+svg{width:100%;display:block;flex:1;background:#ecdbb9}
+#status{background:#372f25;color:#fff4df;padding:13px;text-align:center;font:17px note}
+aside{padding:14px;gap:9px;text-align:center}
+.art{background:url(../plate.webp) 98% 96% / 207% auto;aspect-ratio:1.88;mix-blend-mode:multiply;margin:auto 0}
+.tag{color:#903b22}
+button{cursor:pointer;background:transparent;color:inherit;padding:10px;border:1px solid;border-radius:2px;flex:1}
+button:hover{background:#e6cfaa}
+button[aria-pressed=true]{background:#934627;color:white}
+button:disabled{opacity:.43;cursor:default;background:transparent;color:inherit}
+#grip{font:bold 21px Georgia;text-transform:none;letter-spacing:0;background:#984626;color:#fff5de}
+footer{border-top:1px solid;margin-top:14px;padding-top:12px;flex-wrap:wrap;letter-spacing:0}
+footer button,header button{flex:none}
+b{color:#24595b}
+@media(max-width:900px){main{width:97%}section{grid-template-columns:3fr minmax(185px,1fr);gap:6px}aside{padding:7px;gap:5px}.art{display:none}button{padding:7px}header small{display:none}}
+@media(max-width:650px){section{display:block}.row,footer{display:block}aside{display:grid;grid-template-columns:1fr 1fr;padding:10px}aside small,#grip{grid-column:span 2}footer button{margin-top:10px}}
+</style>
+<main>
+<header><a href="../">BROS</a><small>Studies in male friendship &nbsp; · &nbsp; Plate IV</small><button id="reset">↻ Restart</button></header>
+<div class="row"><h1>The Removal</h1><p>“Hey man, you busy this weekend? It’s just one couch.”</p></div>
+<section>
+<article>
+<svg viewBox="0 0 900 510" aria-label="Two friends with a couch in the left room. Carry it through the central opening onto the rug on the right.">
+<defs>
+<pattern id="boards" width="240" height="56" patternUnits="userSpaceOnUse">
+<path d="M0 0H240M0 28H240M40 0V28M175 28V56M0 56H240" stroke="#936b42" stroke-width="1" opacity=".45"/>
+<path d="M0 4Q60 6 97 4T240 4M12 22L185 20M80 17Q110 9 140 15T235 14M0 33H213M112 51H234M0 47Q90 39 161 47M15 51H97M42 7V10M172 36V39" fill="none" stroke="#986b40" opacity=".32"/>
+</pattern>
+<pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5L5 0" stroke="#3c2818" opacity=".6"/></pattern>
+<pattern id="rug" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M0 14L14 0 28 14 14 28Z M10 14l4 -4 4 4 -4 4Z" fill="none" stroke="#965434" opacity=".43"/></pattern>
+<pattern id="tufts" width="35" height="25" patternUnits="userSpaceOnUse"><path d="M0 0L35 25M0 25L35 0" stroke="#243e35" opacity=".5"/><circle cx="17.5" cy="12.5" r="2" fill="#364838"/></pattern>
+<g id="crate" stroke="#573e29" stroke-width="2" fill="#c49a62">
+<rect width="68" height="60"/><rect x="6" y="6" width="56" height="48" fill="url(#hatch)"/><path d="M6 6H16L62 46V54H52L6 14Z"/><path d="M6 54V46L52 6H62V14L16 54Z"/>
+</g>
+<g id="man" stroke="#372a1d" stroke-width="2">
+<path d="M-10 -13Q-23 -35 -26 -15L-28 25H-16L-12 8H12L16 25H28L26 -15Q23 -35 10 -13Z" fill="currentColor"/>
+<path d="M-28 17H-15V27Q-22 35 -28 26ZM28 17H15V27Q22 35 28 26Z" fill="#dfb781"/>
+<ellipse rx="22" ry="17" fill="currentColor"/><ellipse rx="22" ry="17" fill="url(#hatch)"/>
+<circle r="14" fill="#efc999"/><path d="M-14 4Q-20 -17 -2 -16Q16 -18 14 6Q7 0 0 5T-14 4" fill="#513b2c"/>
+<path d="M-11 -4Q-6 -13 6 -9M-8 0Q-1 -7 10 -4" stroke="#bc9464" fill="none" stroke-width="1"/>
+</g>
+</defs>
+<rect width="900" height="510" fill="url(#boards)"/>
+<g stroke="#412f20" stroke-width="2">
+<path d="M0 0H900V510H0Z M18 18V492H438V330H462V492H882V18H462V180H438V18Z" fill-rule="evenodd" fill="#735539"/>
+<path d="M6 6H894V504H6ZM445 6V175M445 335V504" fill="none" stroke="#d5b486"/>
+<path d="M433 176H467V188H433ZM433 322H467V334H433Z" fill="#ad8152"/>
+</g>
+<g stroke="#915232" fill="#e5c69d">
+<rect x="529" y="155" width="318" height="200" stroke-width="3"/><rect x="536" y="162" width="304" height="186" fill="url(#rug)"/>
+<rect id="goal" x="574" y="206" width="228" height="98" rx="13" stroke-dasharray="7 5" stroke-width="2"/>
+</g>
+<g font-family="mono" font-size="15" text-anchor="middle" letter-spacing="3" fill="#724527">
+<text x="688" y="261">PLACE HERE</text><text x="688" y="400">THE PARLOUR</text>
+<text x="450" y="260" font-size="34">→</text>
+</g>
+<use href="#crate" transform="translate(35 36) rotate(4)"/><use href="#crate" transform="translate(46 104) rotate(-6) scale(.77)"/>
+<use href="#crate" transform="translate(779 400) rotate(-7)"/>
+<g id="team">
+<g id="sofa" stroke="#342d20" stroke-width="2">
+<rect x="-94" y="-34" width="200" height="80" rx="14" fill="url(#hatch)" stroke="none"/>
+<rect x="-100" y="-40" width="200" height="80" rx="12" fill="#596c4a"/>
+<rect x="-96" y="-37" width="192" height="71" rx="12" fill="url(#tufts)"/>
+<g fill="#96a480"><rect x="-80" y="-16" width="80" height="52" rx="8"/><rect x="0" y="-16" width="80" height="52" rx="8"/>
+<rect x="-100" y="-31" width="21" height="71" rx="10"/><rect x="79" y="-31" width="21" height="71" rx="10"/></g>
+<path d="M-97 -26V26M82 -26V26M-74 31H-5M6 31H73" stroke="#d9cf96"/>
+<path d="M-77 -12H-4V31H-77ZM4 -12H77V31H4Z" fill="url(#tufts)" stroke="none"/>
+</g>
+<use href="#man" transform="translate(-124 0) rotate(-90)" color="#317479"/>
+<use href="#man" transform="translate(124 0) rotate(90)" color="#b6532c"/>
+</g>
+<g font-family="mono" font-size="15" text-anchor="middle" fill="white">
+<g id="one"><circle r="18" fill="#24595b"/><text y="5">P1</text></g>
+<g id="two"><circle r="18" fill="#983e1e"/><text y="5">P2</text></g>
+</g>
+</svg>
+<div id="status" role="status"></div>
+</article>
+<aside>
+<div class="art"></div>
+<small class="tag">Player 2 · Mouse</small>
+<button id="grip">Grab couch</button>
+<button id="turn">↻ Turn 90°</button>
+<button id="follow">Follow P1</button>
+<button id="hold">Hold still</button>
+<button id="drop">Set down</button>
+</aside>
+</section>
+<footer><span><b id="player">P1 · Hands free</b> &nbsp; Space / A to grip or release &nbsp; · &nbsp; WASD / left stick to move</span><button id="copy">Copy Skydive prompt</button></footer>
+</main>
+<script src="game.js"></script>
+</html>
