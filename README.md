@@ -12,7 +12,9 @@ BROS is a point-and-click adventure concept about male friendship. The interacti
 
 [Play The Removal — local two-player couch prototype](https://koniho.github.io/bros/couch/)
 
-On PC, P1 toggles grip with Space or gamepad A and steers with WASD or the left stick. P2 uses the mouse. Grab both ends, turn once, follow P1 through the door, then release both ends inside the outline. Use **Copy Skydive prompt** to try a screen-controlled partner. No AI service is built in.
+Blue walks with WASD or the left stick and grabs or releases with Space or gamepad A. Orange clicks a floor destination and uses Grab end, Stop and Let go. Both ends contribute to translation and rotation. Try the return trip after the first delivery. Run `node tests/couch.cjs` for simulation checks.
+
+Use **Copy Skydive prompt** for an experimental screen-controlled partner on the same PC. The game runs locally in the browser, with no AI or networking built in. The apartment and movers are original AI-generated illustrations. The game uses a fixed-step 2D rigid couch with simplified collision constraints.
 
 ## Development notes
 

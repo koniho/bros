@@ -1,135 +1,158 @@
 'use strict';
-const el = id => document.getElementById(id);
-const keys = new Set();
-let x, y, angle, target, p1, p2, following, won, warning, until;
-let previous = performance.now(), padDown = false;
-function reset() {
-  x = 224; y = 255; angle = target = -90;
-  p1 = p2 = following = won = false;
-  keys.clear();
-  until = 0;
-  draw();
+const $=id=>document.getElementById(id);
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const sprites=new Image();
+sprites.src='movers.webp';
+const keys=new Set();
+let s,level=0,padDown=false,last=performance.now(),audio,acc=0,dirty=true;
+let remark='',until=0,drag=false;
+function speak(line){remark=line;until=s.time+2.8}
+function sound(f,volume=.05){
+  if(!audio)return;
+  const o=audio.createOscillator(),g=audio.createGain(),now=audio.currentTime;
+  o.frequency.setValueAtTime(f,now);o.frequency.exponentialRampToValueAtTime(f*.52,now+.17);
+  g.gain.setValueAtTime(volume,now);g.gain.exponentialRampToValueAtTime(.0001,now+.3);
+  o.connect(g).connect(audio.destination);o.start();o.stop(now+.32);
 }
-const turning = () => angle !== target;
-const vertical = () => target % 180 !== 0;
-const placed = () => !turning() && !vertical() && Math.abs(x-688)<=14 && Math.abs(y-255)<=9;
-function warn(message) {
-  warning = message;
-  until = performance.now()+1400;
+function enable(){
+  if(!audio&&window.AudioContext)audio=new AudioContext();
+  if(audio?.state==='suspended')audio.resume();
 }
-function grip() {
-  if (won || turning()) return;
-  p1 = !p1;
-  if (!p1) following = false;
-  until = 0;
-  draw();
+function reset(){
+  s=room(level);until=0;keys.clear();dirty=true;
+  $('end').hidden=true;
+  $('job').textContent=['I · Just one couch','II · On second thought','III · The deposit'][level];
 }
-el('reset').onclick = reset;
-el('grip').onclick = () => { p2 = true; until = 0; draw(); };
-el('turn').onclick = () => {
-  // Reserve the sweep of both carriers for a quarter turn.
-  if (x<166 || x>734 || Math.abs(x-450)<166 || y<166 || y>344) {
-    warn('No room to turn. Move toward the middle of either room.');
-    return;
-  }
-  target += 90;
-  until = 0;
-  draw();
+function grip(i){
+  if(s.won)return;
+  toggle(s,i);sound(s.players[i].held?185:90);dirty=true;until=0;
+  if(s.won){
+    $('end').hidden=false;
+    $('headline').textContent=['“Looks good in here.”','“You were right the first time.”','“I owe you one.”'][level];
+    $('result').textContent=damage()+' · '+Math.floor(s.time)+' seconds';
+    $('again').textContent=['Move it back','One last favour','Start over'][level];
+  }else if(!s.players[i].held&&!s.players[i].target&&!arrived(s))speak('“Give me a second. My fingers.”');
+}
+$('reset').onclick=$('retry').onclick=reset;
+$('again').onclick=()=>{level=(level+1)%3;reset()};
+$('grip').onclick=()=>grip(1);
+$('stop').onclick=()=>{s.players[1].target=null;dirty=true};
+const promptText=`Play the orange mover P2 in BROS. Use only mouse clicks. Click Grab end. I control blue with WASD. Wait for both grips. Click the floor where your orange mover should walk, NOT the couch center. A click keeps pulling toward that spot until reached or stopped. Click Stop to quit pulling. Move in stages, watch my end and adjust. On the first move bring your end right and down toward the middle of the doorway while I bring mine up. Then walk across the red rug toward its right edge so the couch lies across the rug. When the game says both can let go, click Let go. Listen to my cues. Never restart or use keyboard.`;
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(promptText);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy Skydive prompt',1800)}
+  catch{window.prompt('Copy for Skydive',promptText)}
 };
-el('follow').onclick = () => { following = true; until = 0; draw(); };
-el('hold').onclick = () => { following = false; until = 0; draw(); };
-el('drop').onclick = () => {
-  p2 = following = false;
-  until = 0;
-  draw();
-};
-function message() {
-  if (won) return 'Delivered!   “Thanks, man. Pizza’s on me.”';
-  if (turning()) return 'Easy … keep turning.';
-  if (performance.now()<until) return warning;
-  if (placed()) return 'Perfect spot. P2 click Set down and P1 release with Space or A.';
-  if (!p1 && !p2) return 'Both grab an end. P1 press Space or A, P2 click Grab couch.';
-  if (!p1) return 'P2 is ready. P1 press Space or A to lift.';
-  if (!p2) return 'P1 has a grip. P2 click Grab couch.';
-  if (vertical() && x<450) return 'Too wide for the doorway. P2 click Turn 90°.';
-  if (!following) return 'Holding still. P2 click Follow P1 to carry together.';
-  if (vertical()) return 'P2 turn the couch to match the outline.';
-  if (x<575) return 'P1 steer right through the doorway. P2 can hold to stop.';
-  return 'P1 line up with the outline. Move ' + (Math.abs(y-255)>9 ? (y>255?'up':'down') : (x<688?'right':'left')) + '.';
-}
-function draw() {
-  if (placed() && !p1 && !p2) won = true;
-  const rad = angle*Math.PI/180;
-  el('team').setAttribute('transform',`translate(${x} ${y}) rotate(${angle})`);
-  for (const [id,sign,gripped] of [['one',-1,p1],['two',1,p2]]) {
-    const cx = x+sign*124*Math.cos(rad)+42*Math.sin(rad);
-    const cy = y+sign*124*Math.sin(rad)-42*Math.cos(rad);
-    el(id).setAttribute('transform',`translate(${cx} ${cy})`);
-    el(id).style.opacity = gripped ? 1 : .68;
-  }
-  el('goal').style.fill = placed() ? '#98be8b' : '';
-  el('sofa').style.filter = p1 && p2 ? 'drop-shadow(3px 6px 3px #432a2180)' : '';
-  el('player').textContent = p1 ? 'P1 · Gripping' : 'P1 · Hands free';
-  el('grip').textContent = p2 ? '✓ Gripping' : 'Grab couch';
-  el('grip').disabled = p2 || won;
-  el('turn').disabled = el('follow').disabled = !p1 || !p2 || turning();
-  el('hold').disabled = el('drop').disabled = !p2 || turning();
-  el('hold').setAttribute('aria-pressed',p2 && !following);
-  el('follow').setAttribute('aria-pressed',following);
-  const msg = message();
-  if (el('status').textContent !== msg) el('status').textContent = msg;
-}
-const obstacles = [[18,18,116,160],[770,382,857,466],[433,18,467,188],[433,322,467,492]];
-function fits(cx,cy) {
-  const w = vertical()?40:144, h = vertical()?144:40;
-  return cx-w>=18 && cx+w<=882 && cy-h>=18 && cy+h<=492 &&
-    !obstacles.some(([l,t,r,b])=>cx+w>l && cx-w<r && cy+h>t && cy-h<b);
-}
-window.addEventListener('keydown', e=>{
-  if (e.altKey || e.metaKey || e.ctrlKey) return;
-  if (e.code==='Space') {
-    e.preventDefault();
-    if (!e.repeat) grip();
-  } else keys.add(e.code);
+window.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.code==='Space'){e.preventDefault();if(!e.repeat){enable();grip(0)}}
+  keys.add(e.code);
 });
-window.addEventListener('keyup', e=>keys.delete(e.code));
-window.addEventListener('blur', ()=>keys.clear());
-function frame(now) {
-  const dt = Math.min(.05,(now-previous)/1000);
-  previous = now;
-  const pad = document.hasFocus() && navigator.getGamepads?.().find(Boolean);
-  const pressed = !!pad?.buttons?.[0]?.pressed;
-  if (pressed && !padDown) grip();
-  padDown = pressed;
-  let changed = false;
-  if (turning()) {
-    angle = Math.min(target,angle+160*dt);
-    changed = true;
-  } else if (following && p1 && p2) {
-    const axis = i=>Math.abs(pad?.axes?.[i])>.18 ? pad.axes[i] : 0;
-    const dx = keys.has('KeyD')-keys.has('KeyA')+axis(0);
-    const dy = keys.has('KeyS')-keys.has('KeyW')+axis(1);
-    const step = dt*105/Math.max(1,Math.hypot(dx,dy));
-    if (dx || dy) {
-      changed = true;
-      const oldX=x, oldY=y;
-      if (fits(x+dx*step,y)) x+=dx*step;
-      if (fits(x,y+dy*step)) y+=dy*step;
-      if (oldX===x && oldY===y) warn(vertical()?'Back up and turn in the middle of the room.':'Mind the walls. Line up with the centre of the door.');
-      else until=0;
-    }
-  }
-  if (until && now>=until) { until=0; changed=true; }
-  if (changed) draw();
-  requestAnimationFrame(frame);
+window.addEventListener('keyup',e=>keys.delete(e.code));
+window.addEventListener('blur',()=>{keys.clear();drag=false});
+window.addEventListener('pointerdown',enable);
+function point(e){
+  const r=canvas.getBoundingClientRect();
+  const t={x:clamp((e.clientX-r.left)*1672/r.width,45,1627),y:clamp((e.clientY-r.top)*941/r.height,270,885)};
+  if(!s.players[1].held&&distance(t,endAt(s,1))<80){grip(1);drag=false;return}
+  s.players[1].target=t;dirty=true;
 }
-const promptText = 'Play BROS with me as Player 2. Use only the Player 2 mouse buttons, never the keyboard or Restart. I steer with a gamepad or WASD. Click Grab couch, wait for my grip, then Turn 90° once to align horizontally. Click Follow P1 after the turn. Watch the bottom message. When the game says Perfect spot, click Set down. If I ask you to stop, click Hold still and wait for me to say follow. If you lose track, read the status and wait for my cue.';
-el('copy').onclick = async () => {
-  try {
-    await navigator.clipboard.writeText(promptText);
-    el('copy').textContent='Prompt copied';
-    setTimeout(()=>el('copy').textContent='Copy Skydive prompt',2200);
-  } catch { window.prompt('Copy for Skydive',promptText); }
-};
-reset();
-requestAnimationFrame(frame);
+canvas.onpointerdown=e=>{if(!s.won){drag=true;canvas.setPointerCapture(e.pointerId);point(e)}};
+canvas.onpointermove=e=>{if(drag)point(e)};
+canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=()=>drag=false;
+function damage(){
+  const n=s.pots.filter(p=>p.broken).length;
+  return n===0?'Porcelain intact':n+' vase'+(n===1?'':'s')+' broken';
+}
+function line(){
+  if(s.won)return '“You staying for dinner?”';
+  if(arrived(s))return 'That’s the spot! Both can let go.';
+  if(s.time<until)return remark;
+  if(!s.players.some(p=>p.held))return ['“Hey man, you busy this weekend? Help me get this onto the red rug.”','“Actually … can we put it back on the bare floor?”','“Back to the rug. Mind the boxes this time.”'][level];
+  if(!s.players.every(p=>p.held))return s.players[0].held?'“Orange, grab your end.”':'“Blue, grab your end.”';
+  if(distance(s,s.goal)<145)return '“Can we get it parallel to the windows?”';
+  if(abs(s.x-830)<200)return '“Watch your knuckles.”';
+  return level===1?'“On the bare floor, longways under the windows.”':'“Across the middle of the rug. I’ll get the drinks after.”';
+}
+function label(id,text){if($(id).textContent!==text)$(id).textContent=text}
+function update(){
+  label('grip',s.players[1].held?'Let go':'Grab end');
+  label('blue',s.players[0].held?'P1 · Holding':'P1 · Free');
+  label('say',line());label('score',damage());
+}
+function circle(x,y,r,fill,stroke){
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();
+  if(stroke){ctx.lineWidth=3;ctx.strokeStyle=stroke;ctx.stroke()}
+}
+function vase(p){
+  ctx.save();ctx.translate(p.x,p.y);
+  if(p.broken){
+    for(let k=0;k<11;k++){
+      ctx.rotate(2.4);ctx.fillStyle=k%3?'#e5dabe':'#295270';
+      const d=(16+9*(k%4))*min(1,(s.time-p.broken)*4);
+      ctx.beginPath();ctx.moveTo(d,0);ctx.lineTo(d+14,6);ctx.lineTo(d+5,-9);ctx.fill();
+    }
+  }else{
+    circle(-9,9,33,'#2d120968');
+    const g=ctx.createRadialGradient(9,-10,2,0,0,31);
+    g.addColorStop(0,'#fff8dc');g.addColorStop(.7,'#f2e1bc');g.addColorStop(1,'#857050');
+    circle(0,0,31,g,'#493327');
+    for(let i=0;i<12;i++){ctx.rotate(Math.PI/6);circle(0,22,4,'#295373')}
+    circle(0,0,16,'#fff6da','#234063');circle(0,0,10,'#432d20','#bc8a45');
+  }
+  ctx.restore();
+}
+function draw(){
+  ctx.clearRect(0,0,1672,941);
+  ctx.save();ctx.translate(s.goal.x,s.goal.y);
+  ctx.strokeStyle=arrived(s)?'#b8ffc0':'#fff0c3';ctx.lineWidth=4;
+  ctx.setLineDash([16,11]);ctx.beginPath();ctx.roundRect(-243,-87,486,174,30);
+  ctx.fillStyle=arrived(s)?'#60ec8038':'#ffdc8822';ctx.fill();ctx.stroke();ctx.restore();
+  for(const b of s.crates){
+    ctx.save();ctx.translate(b.x-b.w,b.y-b.h);
+    ctx.shadowColor='#30140288';ctx.shadowBlur=13;ctx.shadowOffsetY=12;
+    ctx.fillStyle='#b7834b';ctx.fillRect(0,0,b.w*2,b.h*2);
+    ctx.shadowBlur=ctx.shadowOffsetY=0;ctx.strokeStyle='#573617';ctx.lineWidth=4;
+    ctx.strokeRect(0,0,b.w*2,b.h*2);ctx.fillStyle='#dfba78';ctx.fillRect(b.w-13,0,26,b.h*2);
+    ctx.fillStyle='#f3dbab';ctx.fillRect(6,17,42,32);ctx.fillStyle='#573617';ctx.font='25px Georgia';ctx.fillText('↑↑',13,41);
+    ctx.restore();
+  }
+  s.pots.forEach(vase);
+  for(const p of s.players)if(p.target){
+    ctx.save();ctx.strokeStyle='#fff1be';ctx.lineWidth=3;ctx.setLineDash([7,9]);ctx.beginPath();
+    ctx.moveTo(p.x,p.y);ctx.lineTo(p.target.x,p.target.y);ctx.stroke();ctx.restore();
+    circle(p.target.x,p.target.y,17,'#b44720aa','#fff3cb');circle(p.target.x,p.target.y,5,'#fff3cb');
+  }
+  if(!sprites.naturalWidth)return;
+  ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a);
+  ctx.shadowColor='#241208aa';ctx.shadowBlur=21;ctx.shadowOffsetX=-12;ctx.shadowOffsetY=s.players.every(p=>p.held)?27:9;
+  ctx.drawImage(sprites,0,0,1050,255,-232,-75,464,150);ctx.restore();
+  s.players.forEach((p,i)=>{
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.facing-Math.PI/2+.04*sin(p.step));
+    ctx.shadowColor='#261508aa';ctx.shadowBlur=12;ctx.shadowOffsetY=8;
+    ctx.drawImage(sprites,i?642:141,265,265,260,-58,-48,116,113);ctx.restore();
+    const anchor=endAt(s,i);
+    if(!p.held&&distance(p,anchor)>58)circle(anchor.x,anchor.y,22,i?'#ae4820bb':'#174361bb','#ffefd2');
+    const x=p.x+(p.x>1550?-66:64),y=p.y-52;
+    circle(x,y,26,i?'#aa3b15':'#174168',p.held?'#fff8c4':'#deb886');
+    ctx.font='bold 23px Georgia';ctx.textAlign='center';ctx.fillStyle='#fff6db';ctx.fillText('P'+(i+1),x,y+8);
+  });
+}
+sprites.onload=()=>dirty=true;
+function frame(now){
+  const pad=document.hasFocus()&&navigator.getGamepads?.().find(Boolean);
+  const down=!!pad?.buttons?.[0]?.pressed;
+  if(down&&!padDown)grip(0);
+  padDown=down;
+  const axis=i=>abs(pad?.axes?.[i])>.16?pad.axes[i]:0;
+  const x=keys.has('KeyD')-keys.has('KeyA')+axis(0),y=keys.has('KeyS')-keys.has('KeyW')+axis(1);
+  const scale=max(1,hypot(x,y)),input={x:x/scale,y:y/scale};
+  acc+=min(.12,(now-last)/1000);last=now;
+  const bumps=s.bumps,broke=damage();
+  const moving=!!(x||y||s.players.some(p=>p.target)||hypot(s.vx,s.vy)+abs(s.w)*270>.05);
+  while(acc>=1/120){step(s,input,1/120);acc-=1/120}
+  if(s.bumps>bumps){sound(105,.12);speak('“Your left or my left?”')}
+  if(damage()!==broke){sound(1460);sound(2380);speak('“I never liked that one anyway.”')}
+  if(moving||dirty||s.pots.some(p=>p.broken&&s.time-p.broken<.4)){draw();dirty=false}
+  update();requestAnimationFrame(frame);
+}
+reset();requestAnimationFrame(frame);
